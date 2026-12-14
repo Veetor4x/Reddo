@@ -8,5 +8,8 @@
   "packageManager": "pnpm@10.28.0",
   "dependencies": {
     "@stellar/stellar-sdk": "^17.5.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.16"
   }
 }
