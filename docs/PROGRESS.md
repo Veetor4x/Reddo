@@ -2,8 +2,8 @@
 - [x] Repo scaffold (pnpm workspace, Cargo workspace)
 - [x] Spike: nested-auth deposit on testnet (spike/)
 - [x] Spike: facilitator scheme registration (docs/SPIKE.md)
-- [ ] Contract + tests
-- [ ] Testnet deploy
+- [x] Contract + tests (11 pass)
+- [x] Testnet deploy (docs/DEPLOYMENTS.md)
 - [ ] Facilitator
 - [ ] SDK
 - [ ] CLI demo
