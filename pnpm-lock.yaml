@@ -16,6 +16,37 @@ importers:
         specifier: ^4.23.16
         version: 4.23.16
 
+  apps/facilitator:
+    dependencies:
+      '@stellar/stellar-sdk':
+        specifier: ^17.5.0
+        version: 17.5.0
+      '@x402/core':
+        specifier: ^2.34.0
+        version: 2.34.0
+      '@x402/stellar':
+        specifier: ^2.34.0
+        version: 2.34.0
+      express:
+        specifier: ^5.3.0
+        version: 5.3.0
+      reddo-sdk:
+        specifier: workspace:*
+        version: link:../../packages/sdk
+    devDependencies:
+      '@types/express':
+        specifier: ^5.0.6
+        version: 5.0.6
+      '@types/node':
+        specifier: ^26.6.12
+        version: 26.6.12
+      tsx:
+        specifier: ^4.23.16
+        version: 4.23.16
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
+
   packages/sdk:
     dependencies:
       '@stellar/stellar-sdk':
