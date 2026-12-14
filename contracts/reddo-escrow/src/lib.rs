@@ -213,13 +213,13 @@ impl ReddoEscrow {
         if env.storage().persistent().has(&nk) {
             return Err(Error::NonceUsed);
         }
-        env.storage().persistent().set(&nk, &true);
-        env.storage().persistent().extend_ttl(&nk, TTL_THRESHOLD, TTL_EXTEND);
 
         token::Client::new(&env, &token).transfer(&buyer, &env.current_contract_address(), &amount);
 
         let id: u64 = env.storage().instance().get(&Key::NextId).unwrap_or(1);
         env.storage().instance().set(&Key::NextId, &(id + 1));
+        env.storage().persistent().set(&nk, &id);
+        env.storage().persistent().extend_ttl(&nk, TTL_THRESHOLD, TTL_EXTEND);
         env.storage().instance().extend_ttl(TTL_THRESHOLD, TTL_EXTEND);
         save_escrow(
             &env,
@@ -333,6 +333,10 @@ impl ReddoEscrow {
     }
     pub fn get_escrow(env: Env, escrow_id: u64) -> Result<Escrow, Error> {
         load_escrow(&env, escrow_id)
+    }
+    /// Escrow id created by `buyer` with `nonce` (lets a buyer recover its escrow even if the HTTP response never arrived).
+    pub fn escrow_of(env: Env, buyer: Address, nonce: u64) -> Option<u64> {
+        env.storage().persistent().get(&Key::Nonce(buyer, nonce))
     }
     pub fn get_receipt(env: Env, escrow_id: u64) -> Option<Receipt> {
         env.storage().persistent().get(&Key::Receipt(escrow_id))

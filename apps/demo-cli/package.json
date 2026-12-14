@@ -1,0 +1,17 @@
+{
+  "name": "reddo-demo-cli",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "scripts": {
+    "start": "tsx src/index.ts"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "^17.5.0",
+    "reddo-sdk": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16"
+  }
+}

@@ -4,7 +4,7 @@
 - [x] Spike: facilitator scheme registration (docs/SPIKE.md)
 - [x] Contract + tests (11 pass)
 - [x] Testnet deploy (docs/DEPLOYMENTS.md)
-- [ ] Facilitator
+- [x] Facilitator (exact + reddo; strict verify; 8 live tests)
 - [ ] SDK
 - [ ] CLI demo
 - [ ] (NICE) web page

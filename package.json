@@ -2,14 +2,12 @@
   "name": "reddo",
   "private": true,
   "version": "0.0.0",
-  "engines": {
-    "node": ">=22"
-  },
+  "engines": { "node": ">=22" },
   "packageManager": "pnpm@10.28.0",
-  "dependencies": {
-    "@stellar/stellar-sdk": "^17.5.0"
-  },
-  "devDependencies": {
-    "tsx": "^4.23.16"
+  "scripts": {
+    "test": "cargo test && pnpm --filter reddo-sdk test",
+    "build:contract": "cargo build -p reddo-escrow --target wasm32v1-none --release",
+    "deploy": "node scripts/deploy.mjs && npx tsx scripts/register-provider.mjs",
+    "demo": "pnpm --filter reddo-demo-cli start"
   }
 }

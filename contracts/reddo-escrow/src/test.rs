@@ -70,6 +70,8 @@ fn happy_path_release_after_contest_window() {
     let t = terms(&x.env, 200, [9u8; 32]);
     let id = deposit(&x, &t, 1);
     assert_eq!(x.tok.balance(&x.buyer), 900);
+    assert_eq!(x.c.escrow_of(&x.buyer, &1), Some(id));
+    assert_eq!(x.c.escrow_of(&x.buyer, &2), None);
     let r = receipt(&x, &t, 200, [9u8; 32]);
     x.c.deliver(&id, &r, &sign(&x, id, &r));
     assert_eq!(x.c.try_release(&id), Err(Ok(Error::ContestWindowOpen)));

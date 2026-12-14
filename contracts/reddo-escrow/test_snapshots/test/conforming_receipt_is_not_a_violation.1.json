@@ -478,7 +478,7 @@
               },
               "durability": "persistent",
               "val": {
-                "bool": true
+                "u64": "1"
               }
             }
           },

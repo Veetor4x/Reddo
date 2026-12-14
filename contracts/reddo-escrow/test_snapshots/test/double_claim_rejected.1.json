@@ -708,7 +708,7 @@
               },
               "durability": "persistent",
               "val": {
-                "bool": true
+                "u64": "1"
               }
             }
           },
@@ -738,7 +738,7 @@
               },
               "durability": "persistent",
               "val": {
-                "bool": true
+                "u64": "2"
               }
             }
           },
