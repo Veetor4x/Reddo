@@ -1,0 +1,22 @@
+{
+  "name": "reddo-demo-web",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "scripts": {
+    "start": "tsx src/server.ts"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "^17.5.0",
+    "express": "^5.3.0",
+    "reddo-demo-provider": "workspace:*",
+    "reddo-facilitator": "workspace:*",
+    "reddo-sdk": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2"
+  }
+}

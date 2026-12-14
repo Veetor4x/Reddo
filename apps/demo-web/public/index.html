@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reddo: automatic refunds for x402 agent payments</title>
+<style>
+  :root { --bg:#f6f7f4; --card:#fff; --ink:#1d2421; --mute:#68726d; --line:#e2e6e1; --ok:#1f7a4d; --warn:#b4570a; --bad:#a83232; --accent:#2d5b4b; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif; background:var(--bg); color:var(--ink); }
+  main { max-width:560px; margin:0 auto; padding:20px 16px 48px; }
+  h1 { font-size:22px; margin:8px 0 4px; }
+  p.lead { color:var(--mute); margin:0 0 16px; }
+  button#run { width:100%; padding:14px; font-size:17px; font-weight:600; color:#fff; background:var(--accent); border:0; border-radius:12px; cursor:pointer; }
+  button#run:disabled { opacity:.55; cursor:default; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 16px; margin-top:14px; }
+  .card h2 { font-size:13px; letter-spacing:.06em; text-transform:uppercase; color:var(--mute); margin:0 0 8px; }
+  .rep { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; text-align:center; }
+  .rep div { background:var(--bg); border-radius:10px; padding:8px 4px; }
+  .rep b { display:block; font-size:22px; transition:color .3s; }
+  .rep span { font-size:12px; color:var(--mute); }
+  .rep b.flash { color:var(--accent); }
+  .badge { display:inline-block; font-size:12px; font-weight:600; padding:2px 8px; border-radius:99px; background:var(--line); color:var(--mute); }
+  .badge.released { background:#dcf1e5; color:var(--ok); } .badge.refunded { background:#fdeccf; color:var(--warn); }
+  .badge.violation { background:#f6dcdc; color:var(--bad); } .badge.running { background:#e3ecf7; color:#2a5a99; }
+  .step-head { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .step-head strong { font-size:17px; }
+  .txt { margin:6px 0; color:var(--ink); }
+  .tx { font-size:12px; margin:6px 0 0; }
+  .tx small { color:var(--mute); display:block; }
+  .tx a { color:var(--accent); font-family:ui-monospace,Menlo,monospace; word-break:break-all; }
+  .note { font-size:13px; color:var(--mute); }
+  .note li { margin:4px 0; }
+  code { font-family:ui-monospace,Menlo,monospace; font-size:12px; word-break:break-all; }
+  .err { color:var(--bad); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Reddo</h1>
+  <p class="lead">An agent pays three APIs through an on-chain escrow on Stellar testnet. The provider's own signed receipt decides: paid, refunded, or refunded plus bond slashed.</p>
+  <button id="run">Run the 3 scenarios</button>
+  <div id="status" class="note" style="margin-top:10px"></div>
+
+  <div class="card"><h2>Provider reputation (read from the contract)</h2>
+    <div class="rep">
+      <div><b id="r-served">-</b><span>served</span></div>
+      <div><b id="r-refunded">-</b><span>refunded</span></div>
+      <div><b id="r-violations">-</b><span>violations</span></div>
+      <div><b id="r-bond">-</b><span>bond XLM</span></div>
+    </div>
+  </div>
+
+  <div id="steps"></div>
+  <div id="setup" class="card" hidden><h2>Setup</h2><div id="setup-body" class="note"></div></div>
+
+  <div class="card"><h2>What is real, what is mocked</h2>
+    <ul class="note" style="padding-left:18px;margin:0">
+      <li><b>Real:</b> every transaction below is on Stellar testnet and opens on stellar.expert. Reputation numbers are read live from the escrow contract. Nothing on this page is simulated or pre-recorded.</li>
+      <li><b>Mocked / demo-only:</b> the provider is our own demo server, created fresh for each run so its reputation starts at 0; the buyer is a throwaway testnet key held by this server; the token is native testnet XLM; each call costs 0.1 XLM; the provider bond is 5 XLM.</li>
+      <li><b>Limit:</b> only objective failures are caught on-chain: no receipt by the deadline, a non-2xx status in the signed receipt, or a response hash that differs from the committed one.</li>
+    </ul>
+    <p class="note" id="info" style="margin-bottom:0"></p>
+  </div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const names = { good: "1. Good", garbage: "2. Garbage", dead: "3. Dead" };
+fetch("/api/info").then(r => r.json()).then(i => {
+  $("info").innerHTML = `${i.network} · token: ${i.token} · escrow contract <a href="${i.escrowUrl}" target="_blank" rel="noopener"><code>${i.escrow}</code></a>`;
+});
+let last = {};
+function setRep(r) {
+  for (const k of ["served", "refunded", "violations", "bond"]) {
+    const el = $("r-" + k);
+    if (last[k] !== undefined && last[k] !== r[k]) { el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1500); }
+    el.textContent = r[k];
+  }
+  last = r;
+}
+function card(id) {
+  let el = $("s-" + id);
+  if (!el) {
+    el = document.createElement("div"); el.className = "card"; el.id = "s-" + id;
+    el.innerHTML = `<div class="step-head"><strong>${names[id]}</strong><span class="badge"></span></div><div class="txt"></div><div class="txs"></div>`;
+    $("steps").appendChild(el);
+  }
+  return el;
+}
+function txLine(el, kind, hash, url) {
+  const d = document.createElement("div"); d.className = "tx";
+  d.innerHTML = `<small></small><a target="_blank" rel="noopener"></a>`;
+  d.querySelector("small").textContent = kind; const a = d.querySelector("a"); a.href = url; a.textContent = hash;
+  el.querySelector(".txs").appendChild(d);
+}
+$("run").onclick = () => {
+  $("run").disabled = true; $("steps").innerHTML = ""; $("setup").hidden = true; $("setup-body").innerHTML = ""; last = {};
+  $("status").textContent = "Running on testnet. This takes about 3 minutes (the dead endpoint must wait out its on-chain deadline).";
+  const es = new EventSource("/api/run");
+  es.onmessage = (m) => {
+    const ev = JSON.parse(m.data);
+    if (ev.type === "setup") {
+      $("setup").hidden = false; const p = document.createElement("div"); p.textContent = ev.text; $("setup-body").appendChild(p);
+      if (ev.tx) { const d = document.createElement("div"); d.className = "tx"; d.innerHTML = `<small>register_provider tx</small><a target="_blank" rel="noopener"></a>`; const a = d.querySelector("a"); a.href = ev.tx.url; a.textContent = ev.tx.hash; $("setup-body").appendChild(d); }
+    } else if (ev.type === "rep") setRep(ev.rep);
+    else if (ev.type === "step") {
+      const el = card(ev.id); const b = el.querySelector(".badge");
+      b.className = "badge " + (ev.status === "running" ? "running" : ev.status);
+      b.textContent = { running: "running", released: "paid", violation: "violation + slash", refunded: "auto-refund", refused: "refused", error: "error" }[ev.status] || ev.status;
+      el.querySelector(".txt").textContent = ev.text;
+    } else if (ev.type === "tx") txLine(card(ev.id), ev.kind, ev.hash, ev.url);
+    else if (ev.type === "done") { es.close(); $("run").disabled = false; $("status").textContent = "Done. All hashes above are real testnet transactions."; }
+    else if (ev.type === "fatal") { es.close(); $("run").disabled = false; $("status").innerHTML = `<span class="err">Run failed: ${ev.text}</span>`; }
+  };
+  es.onerror = () => { es.close(); $("run").disabled = false; if (!$("status").textContent.startsWith("Done")) $("status").innerHTML = `<span class="err">Connection lost or another run is in progress. Try again.</span>`; };
+};
+</script>
+</body>
+</html>
