@@ -1,0 +1,11 @@
+# Progress
+- [x] Repo scaffold (pnpm workspace, Cargo workspace)
+- [ ] Spike: nested-auth deposit on testnet (spike/)
+- [ ] Spike: facilitator scheme registration (docs/SPIKE.md)
+- [ ] Contract + tests
+- [ ] Testnet deploy
+- [ ] Facilitator
+- [ ] SDK
+- [ ] CLI demo
+- [ ] (NICE) web page
+- [ ] README, demo script, submission checklist
