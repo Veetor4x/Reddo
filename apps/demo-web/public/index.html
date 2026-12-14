@@ -29,7 +29,7 @@
   .tx { font-size:12px; margin:6px 0 0; }
   .tx small { color:var(--mute); display:block; }
   .tx a { color:var(--accent); font-family:ui-monospace,Menlo,monospace; word-break:break-all; }
-  .note { font-size:13px; color:var(--mute); }
+  .note { font-size:13px; color:var(--mute); overflow-wrap:anywhere; }
   .note li { margin:4px 0; }
   code { font-family:ui-monospace,Menlo,monospace; font-size:12px; word-break:break-all; }
   .err { color:var(--bad); }
@@ -51,12 +51,12 @@
     </div>
   </div>
 
-  <div id="steps"></div>
   <div id="setup" class="card" hidden><h2>Setup</h2><div id="setup-body" class="note"></div></div>
+  <div id="steps"></div>
 
   <div class="card"><h2>What is real, what is mocked</h2>
     <ul class="note" style="padding-left:18px;margin:0">
-      <li><b>Real:</b> every transaction below is on Stellar testnet and opens on stellar.expert. Reputation numbers are read live from the escrow contract. Nothing on this page is simulated or pre-recorded.</li>
+      <li><b>Real:</b> every transaction on this page is on Stellar testnet and opens on stellar.expert. Reputation numbers are read live from the escrow contract. Nothing on this page is simulated or pre-recorded.</li>
       <li><b>Mocked / demo-only:</b> the provider is our own demo server, created fresh for each run so its reputation starts at 0; the buyer is a throwaway testnet key held by this server; the token is native testnet XLM; each call costs 0.1 XLM; the provider bond is 5 XLM.</li>
       <li><b>Limit:</b> only objective failures are caught on-chain: no receipt by the deadline, a non-2xx status in the signed receipt, or a response hash that differs from the committed one.</li>
     </ul>
