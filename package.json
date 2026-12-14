@@ -9,7 +9,7 @@
   "scripts": {
     "test": "cargo test && pnpm --filter reddo-sdk test",
     "build:contract": "cargo build -p reddo-escrow --target wasm32v1-none --release",
-    "deploy": "node scripts/deploy.mjs && npx tsx scripts/register-provider.mjs",
+    "deploy:testnet": "node scripts/deploy.mjs && npx tsx scripts/register-provider.mjs",
     "demo": "pnpm --filter reddo-demo-cli start",
     "web": "pnpm --filter reddo-demo-web start"
   },
