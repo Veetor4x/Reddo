@@ -7,8 +7,9 @@
 - [x] Facilitator (exact + reddo; strict verify; 8 live tests)
 - [x] SDK (reddoGate, reddoFetch)
 - [x] CLI demo (docs/DEMO_RUN.md)
-- [ ] (NICE) web page
-- [ ] README, demo script, submission checklist
+- [x] (NICE) web page (apps/demo-web, verified on phone viewport)
+- [x] README
+- [ ] Demo script + submission checklist
 
 ## Test summary
 - `cargo test`: 11 passed, 0 failed (happy path, timeout refund, violation hash-mismatch, violation non-2xx, conforming-not-violation, double claim/release, replay receipt, replay nonce, bad signature, tampered terms, wrong caller/auth).

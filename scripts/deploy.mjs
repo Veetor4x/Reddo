@@ -35,7 +35,7 @@ async function send(op) {
 const wasm = readFileSync(new URL("../target/wasm32v1-none/release/reddo_escrow.wasm", import.meta.url));
 const up = await send(Operation.uploadContractWasm({ wasm }));
 const wasmHash = Buffer.from(scValToNative(up.r.returnValue));
-const CONTEST_WINDOW = Number(process.env.CONTEST_WINDOW ?? 20); // ledgers (~100s)
+const CONTEST_WINDOW = Number(process.env.CONTEST_WINDOW ?? 6); // ledgers (~30 s); short for the demo, configurable
 const cr = await send(Operation.createCustomContract({
   address: Address.fromString(deployer.publicKey()), wasmHash, salt: randomBytes(32),
   constructorArgs: [nativeToScVal(CONTEST_WINDOW, { type: "u32" })],
