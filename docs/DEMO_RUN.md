@@ -1,0 +1,16 @@
+# Demo run (Stellar testnet, 14 Dec 2026)
+
+Command: `pnpm demo`. Escrow contract `CDQ4HINTV7UXLT2QPBGG2GO46Y5SGKJLNYRDNQ2E52OXLQF6DPRDURKQ` (native XLM, contest window 6 ledgers). Each call costs 0.1 XLM. Provider bond: 50 XLM. All hashes are full 64 characters and every transaction shows Success on testnet RPC/Horizon.
+
+| Endpoint | Outcome | Transactions (full hash) | Provider reputation before | Provider reputation after |
+|---|---|---|---|---|
+| GOOD (`/good`) | paid (released to provider) | deposit: `895bcd9f6d2bb3ef9b3b5064513b00a9a5666cf513e1011d0dfb9c3cec0a7414`<br>receipt (deliver): `7a686a8ed9c01251e2a6f4e3c1c3f37046a3e5d8297051ae489e48fb23598cec`<br>release: `afd95368712a275fa0e960a8a9720f03b5c8f0d7de72701f488dc52ebe1f712e` | served 0 / refunded 0 / violations 0 / bond 50 | served 1 / refunded 0 / violations 0 / bond 50 |
+| GARBAGE (`/garbage`) | violation: refund + 0.1 XLM bond slashed to buyer | deposit: `e6d76b5d256e3b0257395416911033eca09f14bc05f57a84c5e9362ebcf32666`<br>receipt (deliver): `2bd02b4e468b5ea60c9259a1778e594d26cc332c6e3e1663e23e7223ab06b7ed`<br>claim_violation: `7153a23c33fb4c321ca596946f829f18aab9f234f8b092a52fdb5d02a5515cc7` | served 1 / refunded 0 / violations 0 / bond 50 | served 1 / refunded 0 / violations 1 / bond 49.9 |
+| DEAD (`/dead`) | auto-refund after deadline (no receipt) | deposit: `1515a107274cf420a611f1a69bed8c67309e723b27a5751bbc1baba3e7e67b18`<br>refund: `d6086d1c35164fffaccd737c4d8e78a45659c541eca6befb4714d5d1fbfd4d96` | served 1 / refunded 0 / violations 1 / bond 49.9 | served 1 / refunded 1 / violations 1 / bond 49.9 |
+
+Links: [deposit good](https://stellar.expert/explorer/testnet/tx/895bcd9f6d2bb3ef9b3b5064513b00a9a5666cf513e1011d0dfb9c3cec0a7414) [receipt (deliver) good](https://stellar.expert/explorer/testnet/tx/7a686a8ed9c01251e2a6f4e3c1c3f37046a3e5d8297051ae489e48fb23598cec) [release good](https://stellar.expert/explorer/testnet/tx/afd95368712a275fa0e960a8a9720f03b5c8f0d7de72701f488dc52ebe1f712e) [deposit garbage](https://stellar.expert/explorer/testnet/tx/e6d76b5d256e3b0257395416911033eca09f14bc05f57a84c5e9362ebcf32666) [receipt (deliver) garbage](https://stellar.expert/explorer/testnet/tx/2bd02b4e468b5ea60c9259a1778e594d26cc332c6e3e1663e23e7223ab06b7ed) [claim_violation garbage](https://stellar.expert/explorer/testnet/tx/7153a23c33fb4c321ca596946f829f18aab9f234f8b092a52fdb5d02a5515cc7) [deposit dead](https://stellar.expert/explorer/testnet/tx/1515a107274cf420a611f1a69bed8c67309e723b27a5751bbc1baba3e7e67b18) [refund dead](https://stellar.expert/explorer/testnet/tx/d6086d1c35164fffaccd737c4d8e78a45659c541eca6befb4714d5d1fbfd4d96)
+
+Notes
+- Reputation counters are read from the contract (source of truth), not from the provider.
+- GOOD: provider signed a receipt whose response hash equals the committed one. GARBAGE: the provider's own receipt honestly signs the hash of what it really sent, which differs from the committed hash, so anyone can claim the violation. DEAD: the handler answers after the deadline, no receipt is accepted, `refund()` is called after the deadline.
+- An earlier identical run on a previous escrow instance (`CDJLSLJG...`) produced the same three outcomes but its output was lost; it is superseded.
