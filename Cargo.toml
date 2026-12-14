@@ -1,0 +1,5 @@
+[workspace]
+resolver = "2"
+members = ["contracts/*", "spike/contract"]
+[workspace.dependencies]
+soroban-sdk = "25"
