@@ -13,7 +13,8 @@ const root = new URL("../../../", import.meta.url).pathname;
 if (existsSync(root + ".env")) process.loadEnvFile(root + ".env");
 const e = process.env;
 const need = (k: string) => { const v = e[k]; if (!v) throw new Error(`missing env ${k} (run \`pnpm deploy\`)`); return v; };
-const cfg = { escrow: need("ESCROW_CONTRACT_ID"), rpcUrl: e.STELLAR_RPC_URL };
+const cfgFor = (fast: boolean) => ({ escrow: need(fast ? "ESCROW_CONTRACT_ID_FAST" : "ESCROW_CONTRACT_ID"), rpcUrl: e.STELLAR_RPC_URL });
+const cfg = cfgFor(false);
 const buyer = Keypair.fromSecret(need("BUYER_SECRET"));
 const BOND = 5_0000000n; // 5 XLM per demo provider
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -21,7 +22,12 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const listen = (app: express.Express) => new Promise<{ url: string; close: () => void }>((res) => {
   const s = app.listen(0, "127.0.0.1", () => res({ url: `http://127.0.0.1:${(s.address() as AddressInfo).port}`, close: () => s.close() }));
 });
-const facilitator = await listen(createFacilitatorApp({ secret: need("FACILITATOR_STELLAR_PRIVATE_KEY"), escrow: cfg.escrow, rpcUrl: cfg.rpcUrl }));
+// One facilitator per escrow instance (the facilitator only sponsors deposits into ITS escrow).
+const facilitators = new Map<string, { url: string; close: () => void }>();
+async function facilitatorFor(escrow: string) {
+  if (!facilitators.has(escrow)) facilitators.set(escrow, await listen(createFacilitatorApp({ secret: need("FACILITATOR_STELLAR_PRIVATE_KEY"), escrow, rpcUrl: cfg.rpcUrl })));
+  return facilitators.get(escrow)!;
+}
 
 type Send = (ev: Record<string, unknown>) => void;
 const repOf = (p: Provider) => ({ served: p.served, refunded: p.refunded, violations: p.violations, bond: Number(p.bond) / 1e7 });
@@ -33,7 +39,9 @@ async function friendbot(pk: string) {
   await sleep(2500);
 }
 
-async function run(send: Send) {
+async function run(send: Send, fast: boolean) {
+  const cfg = cfgFor(fast);
+  const facilitator = await facilitatorFor(cfg.escrow);
   // Setup (labelled on the page): a brand-new provider, so its on-chain reputation starts at zero.
   const provider = Keypair.random();
   const receiptSeed = randomBytes(32);
@@ -51,7 +59,7 @@ async function run(send: Send) {
     if (ev.type === "delivered") send({ type: "tx", id: current, kind: `signed receipt submitted (HTTP ${ev.status})`, ...tx(ev.tx) });
   };
   const prov = await listen(createProviderApp({
-    escrow: cfg.escrow, asset: need("TOKEN_CONTRACT_ID"), rpcUrl: cfg.rpcUrl, facilitatorUrl: facilitator.url,
+    escrow: cfg.escrow, asset: need("TOKEN_CONTRACT_ID"), rpcUrl: cfg.rpcUrl, facilitatorUrl: facilitator.url, fast,
     providerSecret: provider.secret(), receiptSecretHex: receiptSeed.toString("hex"), onEvent,
   }));
 
@@ -63,9 +71,9 @@ async function run(send: Send) {
     ] as const) {
       current = id;
       send({ type: "step", id, status: "running", text: note });
-      const pay = reddoFetch({ buyer, escrow: cfg.escrow, rpcUrl: cfg.rpcUrl, timeoutMs: 15_000, onEvent: (ev) => {
+      const pay = reddoFetch({ buyer, escrow: cfg.escrow, rpcUrl: cfg.rpcUrl, timeoutMs: fast ? 6_000 : 15_000, onEvent: (ev) => {
         if (ev.type === "response") send({ type: "step", id, status: "running", text: `Provider answered HTTP ${ev.status}. Settling escrow...` });
-        if (ev.type === "timeout") send({ type: "step", id, status: "running", text: "No answer within 15 s. Waiting for the on-chain deadline (about a minute), then refunding..." });
+        if (ev.type === "timeout") send({ type: "step", id, status: "running", text: "No answer in time. Waiting for the on-chain deadline, then refunding..." });
       } });
       try {
         const r = await pay(prov.url + path);
@@ -87,13 +95,13 @@ async function run(send: Send) {
 const app = express();
 let busy = false;
 app.use(express.static(new URL("../public", import.meta.url).pathname));
-app.get("/api/info", (_req, res) => res.json({ network: "Stellar testnet", escrow: cfg.escrow, token: "native XLM (testnet)", escrowUrl: `https://stellar.expert/explorer/testnet/contract/${cfg.escrow}` }));
+app.get("/api/info", (_req, res) => res.json({ network: "Stellar testnet", escrow: cfg.escrow, token: "native XLM (testnet)", escrowUrl: `https://stellar.expert/explorer/testnet/contract/${cfg.escrow}`, fastAvailable: Boolean(e.ESCROW_CONTRACT_ID_FAST) }));
 app.get("/api/run", async (req, res) => {
   if (busy) { res.status(409).json({ error: "a run is already in progress" }); return; }
   busy = true;
   res.set({ "content-type": "text/event-stream", "cache-control": "no-cache", connection: "keep-alive" }).flushHeaders();
   const send: Send = (ev) => res.write(`data: ${JSON.stringify(ev)}\n\n`);
-  try { await run(send); } catch (err) { send({ type: "fatal", text: (err as Error).message }); }
+  try { await run(send, req.query.fast === "1"); } catch (err) { send({ type: "fatal", text: (err as Error).message }); }
   finally { busy = false; res.end(); }
   req.on("close", () => undefined);
 });

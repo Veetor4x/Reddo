@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reddo: recorded testnet run</title>
+<meta name="description" content="Automatic refunds for x402 agent payments on Stellar. A recorded run on Stellar testnet with real transaction hashes.">
+<style>
+  :root { --bg:#f6f7f4; --card:#fff; --ink:#1d2421; --mute:#68726d; --line:#e2e6e1; --ok:#1f7a4d; --warn:#b4570a; --bad:#a83232; --accent:#2d5b4b; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif; background:var(--bg); color:var(--ink); }
+  main { max-width:640px; margin:0 auto; padding:20px 16px 48px; }
+  h1 { font-size:24px; margin:8px 0 4px; }
+  p { margin:8px 0; } .lead { color:var(--mute); }
+  .banner { background:#fff6e0; border:1px solid #f0dcaa; border-radius:12px; padding:10px 14px; font-size:14px; margin:14px 0; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 16px; margin-top:14px; }
+  .card h2 { font-size:13px; letter-spacing:.06em; text-transform:uppercase; color:var(--mute); margin:0 0 8px; }
+  .head { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .head strong { font-size:17px; }
+  .badge { font-size:12px; font-weight:600; padding:2px 8px; border-radius:99px; }
+  .released { background:#dcf1e5; color:var(--ok); } .refunded { background:#fdeccf; color:var(--warn); } .violation { background:#f6dcdc; color:var(--bad); }
+  .rep { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; text-align:center; margin:10px 0 2px; }
+  .rep div { background:var(--bg); border-radius:10px; padding:6px 2px; }
+  .rep b { display:block; font-size:18px; } .rep span { font-size:11px; color:var(--mute); }
+  .lbl { font-size:12px; color:var(--mute); margin:10px 0 0; }
+  .tx { font:12px ui-monospace,Menlo,monospace; word-break:break-all; color:var(--accent); display:block; }
+  .arrow { color:var(--mute); font-size:12px; text-align:center; margin:2px 0; }
+  ul { padding-left:18px; margin:6px 0; font-size:14px; color:var(--mute); } li { margin:4px 0; }
+  code { font:12px ui-monospace,Menlo,monospace; word-break:break-all; }
+  a { color:var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Reddo</h1>
+  <p class="lead">Automatic refund and trust layer for x402 agent payments on Stellar. An agent pays into a Soroban escrow; the provider's own signed receipt decides release or refund. No admin, no oracle, no AI judge.</p>
+  <div class="banner"><b>Recorded run, not live.</b> This static page shows one real run of <code>pnpm demo</code> on Stellar testnet. It has no backend and no keys. To run it yourself, see the <a href="https://github.com/Veetor4x/Reddo#how-to-run-from-a-clean-clone">README</a>.</div>
+
+  <div class="card"><h2>Escrow contract (testnet)</h2>
+    <a class="tx" href="https://stellar.expert/explorer/testnet/contract/CDQ4HINTV7UXLT2QPBGG2GO46Y5SGKJLNYRDNQ2E52OXLQF6DPRDURKQ" target="_blank" rel="noopener">CDQ4HINTV7UXLT2QPBGG2GO46Y5SGKJLNYRDNQ2E52OXLQF6DPRDURKQ</a>
+    <p class="lead" style="font-size:14px">Token: native testnet XLM. Each call costs 0.1 XLM. Provider bond: 50 XLM. Recorded 14 Dec 2026.</p>
+  </div>
+
+  <div class="card"><div class="head"><strong>1. Good</strong><span class="badge released">paid</span></div>
+    <p>The provider served the response it committed to; the escrow was released to the provider.</p>
+    <div class="lbl">deposit (escrow created)</div><a class="tx" href="https://stellar.expert/explorer/testnet/tx/895bcd9f6d2bb3ef9b3b5064513b00a9a5666cf513e1011d0dfb9c3cec0a7414" target="_blank" rel="noopener">895bcd9f6d2bb3ef9b3b5064513b00a9a5666cf513e1011d0dfb9c3cec0a7414</a>
+    <div class="lbl">signed receipt submitted</div><a class="tx" href="https://stellar.expert/explorer/testnet/tx/7a686a8ed9c01251e2a6f4e3c1c3f37046a3e5d8297051ae489e48fb23598cec" target="_blank" rel="noopener">7a686a8ed9c01251e2a6f4e3c1c3f37046a3e5d8297051ae489e48fb23598cec</a>
+    <div class="lbl">release (provider paid)</div><a class="tx" href="https://stellar.expert/explorer/testnet/tx/afd95368712a275fa0e960a8a9720f03b5c8f0d7de72701f488dc52ebe1f712e" target="_blank" rel="noopener">afd95368712a275fa0e960a8a9720f03b5c8f0d7de72701f488dc52ebe1f712e</a>
+    <div class="lbl">provider reputation, before then after</div>
+    <div class="rep"><div><b>0</b><span>served</span></div><div><b>0</b><span>refunded</span></div><div><b>0</b><span>violations</span></div><div><b>50</b><span>bond XLM</span></div></div>
+    <div class="arrow">&darr;</div>
+    <div class="rep"><div><b>1</b><span>served</span></div><div><b>0</b><span>refunded</span></div><div><b>0</b><span>violations</span></div><div><b>50</b><span>bond XLM</span></div></div>
+  </div>
+
+  <div class="card"><div class="head"><strong>2. Garbage</strong><span class="badge violation">violation + slash</span></div>
+    <p>The provider committed to a quote but served something else. Its own signed receipt showed a different response hash, so the buyer was refunded and 0.1 XLM of the provider's bond was slashed to the buyer.</p>
+    <div class="lbl">deposit (escrow created)</div><a class="tx" href="https://stellar.expert/explorer/testnet/tx/e6d76b5d256e3b0257395416911033eca09f14bc05f57a84c5e9362ebcf32666" target="_blank" rel="noopener">e6d76b5d256e3b0257395416911033eca09f14bc05f57a84c5e9362ebcf32666</a>
+    <div class="lbl">signed receipt submitted</div><a class="tx" href="https://stellar.expert/explorer/testnet/tx/2bd02b4e468b5ea60c9259a1778e594d26cc332c6e3e1663e23e7223ab06b7ed" target="_blank" rel="noopener">2bd02b4e468b5ea60c9259a1778e594d26cc332c6e3e1663e23e7223ab06b7ed</a>
+    <div class="lbl">claim_violation (refund + bond slash)</div><a class="tx" href="https://stellar.expert/explorer/testnet/tx/7153a23c33fb4c321ca596946f829f18aab9f234f8b092a52fdb5d02a5515cc7" target="_blank" rel="noopener">7153a23c33fb4c321ca596946f829f18aab9f234f8b092a52fdb5d02a5515cc7</a>
+    <div class="lbl">provider reputation, before then after</div>
+    <div class="rep"><div><b>1</b><span>served</span></div><div><b>0</b><span>refunded</span></div><div><b>0</b><span>violations</span></div><div><b>50</b><span>bond XLM</span></div></div>
+    <div class="arrow">&darr;</div>
+    <div class="rep"><div><b>1</b><span>served</span></div><div><b>0</b><span>refunded</span></div><div><b>1</b><span>violations</span></div><div><b>49.9</b><span>bond XLM</span></div></div>
+  </div>
+
+  <div class="card"><div class="head"><strong>3. Dead</strong><span class="badge refunded">auto-refund</span></div>
+    <p>The provider never answered before the on-chain deadline, so no receipt was accepted and the buyer was refunded after the deadline.</p>
+    <div class="lbl">deposit (escrow created)</div><a class="tx" href="https://stellar.expert/explorer/testnet/tx/1515a107274cf420a611f1a69bed8c67309e723b27a5751bbc1baba3e7e67b18" target="_blank" rel="noopener">1515a107274cf420a611f1a69bed8c67309e723b27a5751bbc1baba3e7e67b18</a>
+    <div class="lbl">refund (after deadline)</div><a class="tx" href="https://stellar.expert/explorer/testnet/tx/d6086d1c35164fffaccd737c4d8e78a45659c541eca6befb4714d5d1fbfd4d96" target="_blank" rel="noopener">d6086d1c35164fffaccd737c4d8e78a45659c541eca6befb4714d5d1fbfd4d96</a>
+    <div class="lbl">provider reputation, before then after</div>
+    <div class="rep"><div><b>1</b><span>served</span></div><div><b>0</b><span>refunded</span></div><div><b>1</b><span>violations</span></div><div><b>49.9</b><span>bond XLM</span></div></div>
+    <div class="arrow">&darr;</div>
+    <div class="rep"><div><b>1</b><span>served</span></div><div><b>1</b><span>refunded</span></div><div><b>1</b><span>violations</span></div><div><b>49.9</b><span>bond XLM</span></div></div>
+  </div>
+
+  <div class="card"><h2>What is mocked, and the limit</h2>
+    <ul>
+      <li>Testnet only. The token is native testnet XLM; the provider is our own demo server; the buyer is a throwaway testnet key. No real users or money.</li>
+      <li>Only objective failures are caught on-chain: no receipt by the deadline, a non-2xx status in the signed receipt, or a response hash that differs from the committed one.</li>
+      <li>This page is a recording of real transactions; nothing here runs live. Run it yourself: <a href="https://github.com/Veetor4x/Reddo#how-to-run-from-a-clean-clone">README</a>. Full table: <a href="https://github.com/Veetor4x/Reddo/blob/main/docs/DEMO_RUN.md">docs/DEMO_RUN.md</a>.</li>
+    </ul>
+  </div>
+</main>
+</body>
+</html>

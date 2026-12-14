@@ -46,15 +46,18 @@ pnpm run build:contract         # builds the wasm
 pnpm run deploy:testnet         # generates throwaway testnet keys into .env, funds them via Friendbot,
                                 # deploys the escrow, registers the demo provider (50 XLM bond)
 pnpm test                       # contract tests + 8 live-testnet facilitator tests
-pnpm demo                       # CLI: agent calls good / garbage / dead endpoints, prints tx links (~3-4 min)
-pnpm web                        # mobile-friendly demo page on http://localhost:4030
+pnpm demo                       # CLI: agent calls good / garbage / dead endpoints, prints tx links (~2-3 min)
+DEMO_FAST=1 pnpm demo           # same, with shorter deadlines + a 1-ledger contest window (~1.5 min)
+pnpm web                        # mobile-friendly demo page on http://localhost:4030 (has a Fast mode checkbox)
 ```
+
+`pnpm run deploy:testnet` deploys two escrow instances (normal, contest window 6 ledgers; and `ESCROW_CONTRACT_ID_FAST`, window 1 ledger) and is idempotent: instances already in `.env` are kept unless `REDEPLOY=1`.
 
 `.env` is git-ignored and only ever holds throwaway testnet keys. `.env.example` lists the variable names.
 
 ## Deployed on testnet
 
-Current demo escrow contract: [`CDQ4HINTV7UXLT2QPBGG2GO46Y5SGKJLNYRDNQ2E52OXLQF6DPRDURKQ`](https://stellar.expert/explorer/testnet/contract/CDQ4HINTV7UXLT2QPBGG2GO46Y5SGKJLNYRDNQ2E52OXLQF6DPRDURKQ) (native XLM token `CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC`, contest window 6 ledgers). Earlier instances are listed in [`docs/DEPLOYMENTS.md`](docs/DEPLOYMENTS.md).
+Current demo escrow contract: [`CDQ4HINTV7UXLT2QPBGG2GO46Y5SGKJLNYRDNQ2E52OXLQF6DPRDURKQ`](https://stellar.expert/explorer/testnet/contract/CDQ4HINTV7UXLT2QPBGG2GO46Y5SGKJLNYRDNQ2E52OXLQF6DPRDURKQ) (native XLM token `CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC`, contest window 6 ledgers). The `DEMO_FAST` instance (contest window 1 ledger) is `CCSE3MUX5WRUSUPRAIY5SB2KG73ZNRNH54OWNFALK5RCP7XCWVRDFCSQ`. Earlier and superseded instances are listed in [`docs/DEPLOYMENTS.md`](docs/DEPLOYMENTS.md).
 
 Live run of `pnpm demo` (full details in [`docs/DEMO_RUN.md`](docs/DEMO_RUN.md)):
 
@@ -64,7 +67,7 @@ Live run of `pnpm demo` (full details in [`docs/DEMO_RUN.md`](docs/DEMO_RUN.md))
 | garbage | violation: refund + 0.1 XLM bond slashed | deposit `e6d76b5d256e3b0257395416911033eca09f14bc05f57a84c5e9362ebcf32666`<br>receipt `2bd02b4e468b5ea60c9259a1778e594d26cc332c6e3e1663e23e7223ab06b7ed`<br>claim `7153a23c33fb4c321ca596946f829f18aab9f234f8b092a52fdb5d02a5515cc7` | 1/0/0 → 1/0/1 (bond 50 → 49.9) |
 | dead | auto-refund after deadline | deposit `1515a107274cf420a611f1a69bed8c67309e723b27a5751bbc1baba3e7e67b18`<br>refund `d6086d1c35164fffaccd737c4d8e78a45659c541eca6befb4714d5d1fbfd4d96` | 1/0/1 → 1/1/1 |
 
-Open any hash at `https://stellar.expert/explorer/testnet/tx/<hash>`.
+Open any hash at `https://stellar.expert/explorer/testnet/tx/<hash>`. A static, key-free copy of this run for judges is in [`apps/recorded-run`](apps/recorded-run) (deployable to Vercel as a static site).
 
 ## SDK quickstart
 
@@ -116,4 +119,4 @@ A feasibility spike was run on **11 Dec** on a throwaway contract; **no code reu
 
 ## Layout
 
-`contracts/reddo-escrow` · `packages/sdk` · `apps/facilitator` · `apps/demo-provider` · `apps/demo-cli` · `apps/demo-web` · `spike/` · `docs/`
+`contracts/reddo-escrow` · `packages/sdk` · `apps/facilitator` · `apps/demo-provider` · `apps/demo-cli` · `apps/demo-web` · `apps/recorded-run` · `spike/` · `docs/`

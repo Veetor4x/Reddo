@@ -8,6 +8,7 @@ const need = (k: string) => { const v = e[k]; if (!v) throw new Error(`missing e
 const app = createProviderApp({
   escrow: need("ESCROW_CONTRACT_ID"), asset: need("TOKEN_CONTRACT_ID"), rpcUrl: e.STELLAR_RPC_URL,
   facilitatorUrl: e.FACILITATOR_URL ?? "http://localhost:4022",
+  fast: e.DEMO_FAST === "1",
   providerSecret: need("PROVIDER_SECRET"), receiptSecretHex: need("PROVIDER_RECEIPT_SECRET"),
   onEvent: (ev) => console.log("[gate]", JSON.stringify(ev, (_, v) => (typeof v === "bigint" ? v.toString() : v))),
 });

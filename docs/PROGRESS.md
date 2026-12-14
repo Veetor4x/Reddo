@@ -9,7 +9,8 @@
 - [x] CLI demo (docs/DEMO_RUN.md)
 - [x] (NICE) web page (apps/demo-web, verified on phone viewport)
 - [x] README
-- [ ] Demo script + submission checklist
+- [x] Static recorded-run page, DEMO_FAST mode, repo hygiene
+- [ ] Demo script + submission checklist (owner writes separately)
 
 ## Test summary
 - `cargo test`: 11 passed, 0 failed (happy path, timeout refund, violation hash-mismatch, violation non-2xx, conforming-not-violation, double claim/release, replay receipt, replay nonce, bad signature, tampered terms, wrong caller/auth).

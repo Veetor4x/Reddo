@@ -40,6 +40,7 @@
   <h1>Reddo</h1>
   <p class="lead">An agent pays three APIs through an on-chain escrow on Stellar testnet. The provider's own signed receipt decides: paid, refunded, or refunded plus bond slashed.</p>
   <button id="run">Run the 3 scenarios</button>
+  <label class="note" id="fastrow" style="display:block;margin-top:10px" hidden><input type="checkbox" id="fast"> Fast mode (shorter deadlines, about 1.5 minutes; uses a second escrow instance with a 1-ledger contest window)</label>
   <div id="status" class="note" style="margin-top:10px"></div>
 
   <div class="card"><h2>Provider reputation (read from the contract)</h2>
@@ -67,6 +68,7 @@
 const $ = (id) => document.getElementById(id);
 const names = { good: "1. Good", garbage: "2. Garbage", dead: "3. Dead" };
 fetch("/api/info").then(r => r.json()).then(i => {
+  $("fastrow").hidden = !i.fastAvailable;
   $("info").innerHTML = `${i.network} · token: ${i.token} · escrow contract <a href="${i.escrowUrl}" target="_blank" rel="noopener"><code>${i.escrow}</code></a>`;
 });
 let last = {};
@@ -95,8 +97,8 @@ function txLine(el, kind, hash, url) {
 }
 $("run").onclick = () => {
   $("run").disabled = true; $("steps").innerHTML = ""; $("setup").hidden = true; $("setup-body").innerHTML = ""; last = {};
-  $("status").textContent = "Running on testnet. This takes about 3 minutes (the dead endpoint must wait out its on-chain deadline).";
-  const es = new EventSource("/api/run");
+  $("status").textContent = "Running on testnet. This takes about 3 minutes (about 1.5 in fast mode): the dead endpoint must wait out its on-chain deadline.";
+  const es = new EventSource("/api/run" + ($("fast").checked ? "?fast=1" : ""));
   es.onmessage = (m) => {
     const ev = JSON.parse(m.data);
     if (ev.type === "setup") {

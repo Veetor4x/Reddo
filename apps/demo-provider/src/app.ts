@@ -9,6 +9,8 @@ export const PRICE = 1_000_000n; // 0.1 XLM
 
 export interface ProviderConfig {
   escrow: string; asset: string; facilitatorUrl: string; providerSecret: string; receiptSecretHex: string; rpcUrl?: string;
+  /** DEMO_FAST: shorter deadlines so a full run takes about a minute. */
+  fast?: boolean;
   onEvent?: (e: GateEvent) => void;
 }
 
@@ -25,9 +27,9 @@ export function createProviderApp(c: ProviderConfig) {
     escrow: c.escrow, asset: c.asset, rpcUrl: c.rpcUrl, facilitatorUrl: c.facilitatorUrl,
     provider: Keypair.fromSecret(c.providerSecret), receiptSecretHex: c.receiptSecretHex, onEvent: c.onEvent,
     routes: {
-      "GET /good": { price: PRICE, deadlineLedgers: 40, expectedResponseHash: committed },
-      "GET /garbage": { price: PRICE, deadlineLedgers: 40, expectedResponseHash: committed },
-      "GET /dead": { price: PRICE, deadlineLedgers: 12 }, // ~60 s to answer
+      "GET /good": { price: PRICE, deadlineLedgers: c.fast ? 20 : 40, expectedResponseHash: committed },
+      "GET /garbage": { price: PRICE, deadlineLedgers: c.fast ? 20 : 40, expectedResponseHash: committed },
+      "GET /dead": { price: PRICE, deadlineLedgers: c.fast ? 7 : 12 }, // ~35 s (fast) / ~60 s to answer
     },
   }));
   app.get("/good", (_req, res) => res.type("application/json").send(QUOTE));
