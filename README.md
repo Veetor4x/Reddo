@@ -93,8 +93,8 @@ const { body, outcome } = await pay("https://api.example.com/quote"); // refunds
 Others have worked on refunds and disputes for x402 and agent payments; we did not invent the category. Each line says what the design relies on:
 - **Circle Refund Protocol** (EVM): refunds mediated by an arbiter.
 - **Okay3** (ETHGlobal Buenos Aires): escrow plus arbitration agents that decide disputes.
-- **x402r** (EVM): refund/escrow layer for x402; relies on a third-party resolver (arbiter-style), per its public description (not independently verified).
-- **x402resolve** (Solana): dispute resolution for x402 payments; relies on a third-party resolver (arbiter/oracle-style), per its public description (not independently verified).
+- **x402r** (EVM): payments are held in an escrow contract and an independent arbiter resolves disputes, per its public description ([source](https://www.producthunt.com/posts/1096125)).
+- **x402resolve** (Solana, devnet): an oracle-verified quality assessment triggers sliding-scale refunds (0-100%) from an escrow, per its public description ([source](https://github.com/kamiyo-ai/x402resolve)).
 - **SLAgent-402** (SKALE): service-level style agreements for x402. *Reported, not independently verified.*
 - **x402 Foundation issue #4122 / PR #4124** (Stellar): discussion and a proposal for this on Stellar. *Reported, not independently verified.*
 
