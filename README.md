@@ -90,12 +90,19 @@ const { body, outcome } = await pay("https://api.example.com/quote"); // refunds
 
 ## Prior art (honest)
 
-Others have worked on refunds/disputes for x402 and agent payments; we did not invent the category:
-- **x402r** (EVM) and **x402resolve** (Solana): refund/escrow style layers on other chains.
-- **SLAgent-402** (SKALE): service-level style agreements for x402.
-- **x402 Foundation issue #4122 / PR #4124**: discussion and a proposal for this on Stellar.
+Others have worked on refunds and disputes for x402 and agent payments; we did not invent the category. Each line says what the design relies on:
+- **Circle Refund Protocol** (EVM): refunds mediated by an arbiter.
+- **Okay3** (ETHGlobal Buenos Aires): escrow plus arbitration agents that decide disputes.
+- **x402r** (EVM): refund/escrow layer for x402; relies on a third-party resolver (arbiter-style), per its public description (not independently verified).
+- **x402resolve** (Solana): dispute resolution for x402 payments; relies on a third-party resolver (arbiter/oracle-style), per its public description (not independently verified).
+- **SLAgent-402** (SKALE): service-level style agreements for x402. *Reported, not independently verified.*
+- **x402 Foundation issue #4122 / PR #4124** (Stellar): discussion and a proposal for this on Stellar. *Reported, not independently verified.*
 
-Our difference: refunds are decided from the **provider's own signed receipt**, verified on-chain, with a **slashable provider bond** and **per-provider on-chain reputation counters** ("8004-style": no Stellar 8004 registry was found, so we do not claim compatibility with it). Descriptions of others' work above are from public project pages and may be incomplete.
+Our difference: refunds are decided from the **provider's own signed receipt**, verified on-chain, with a **slashable provider bond** and **per-provider on-chain reputation counters** ("8004-style": no Stellar 8004 registry was found, so we do not claim compatibility with it). It is the first such design we found on Stellar, which is not a claim that none exists.
+
+**Unlike these, Reddo has no arbiter, so it covers fewer failure types: only objective ones.**
+
+Descriptions of others' work above come from public project pages and may be incomplete or out of date.
 
 ## Honest limits
 
